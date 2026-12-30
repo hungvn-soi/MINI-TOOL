@@ -1,45 +1,65 @@
-import {CircleExclamationPoint } from 'lucide-react'
-import Overlay from './component/Overlay'
-import { useAutoHide } from './utils/useAutoHide'
-import Capture from './page/capture/Capture'
+import { useEffect, useState } from 'react'
+import { CircleExclamationPoint } from 'lucide-react'
 import Header, { type TabId } from './component/Header'
-import { useState } from 'react'
+import Overlay from './component/Overlay'
+import SettingsModal from './component/SettingsModal'
+import Capture from './page/capture/Capture'
 import EncodingDetector from './page/encodingDetector/EncodingDetector'
+import { useAutoHide } from './utils/useAutoHide'
 
 function App() {
+    // Cửa sổ overlay không chạy logic của cửa sổ chính
+    if (window.location.hash === '#overlay') return <Overlay />
+    return <MainWindow />
+}
 
-  const [tab, setTab] = useState<TabId>("capture");
+function MainWindow() {
+    const [tab, setTab] = useState<TabId>('capture')
+    const [openSetting, setOpenSetting] = useState(false)
+    // Chưa nơi nào đọc shortcut. Khi cần hiển thị: const [shortcut, setShortcut]
+    const [, setShortcut] = useState('')
 
+    useEffect(() => {
+        window.capture.getShortcut().then(setShortcut) // lấy phím đã lưu
+    }, [])
 
-  useAutoHide()
-  if (window.location.hash === '#overlay') return <Overlay />
+    useAutoHide()
 
-  console.log("check tab: ", tab)
-  return (
-    <div className="w-full h-screen overflow-hidden bg-[#F3F6FF] grid grid-rows-[65px_minmax(0,1fr)_25px]">
-        {/* Header */}
-      <div className="px-2 shrink-0 border-amber-200">
-            <Header 
-                activeId={tab} onChange={setTab} 
-                onMinimize={() => window.api.hide()}
-                onClose={() => window.api.close}
-            />
-      </div>
+    return (
+        <div className="w-full h-screen overflow-hidden bg-[#F3F6FF] grid grid-rows-[65px_minmax(0,1fr)_28px]">
+            {/* Header */}
+            <div className="px-2">
+                <Header
+                    activeId={tab}
+                    onChange={setTab}
+                    onMinimize={() => window.api.hide()}
+                    onClose={() => window.api.close()}
+                    onSettings={() => setOpenSetting(true)}
+                />
+            </div>
 
-      {/* Content */}
-      {tab === "capture" && <Capture />}
-      {tab === "EncodingText" && <EncodingDetector />}
-      {/* {tab === "abc" && <div>ABC</div>} */}
-      {/* {tab === "def" && <div>DEF</div>} */}
+            {/* Content: ẩn bằng CSS để không mất dữ liệu khi chuyển tab */}
+            <div className={tab === 'capture' ? 'grid min-h-0' : 'hidden'}>
+                <Capture />
+            </div>
+            <div className={tab === 'EncodingText' ? 'grid min-h-0' : 'hidden'}>
+                <EncodingDetector />
+            </div>
 
-      {/* Footer */}
-      <div className="shrink-0 flex items-center text-[14px] justify-end gap-2 pr-4 p-1">
-          <CircleExclamationPoint
-              size={20}
-          />
-          MiniTool V1.0.0
-      </div>
-    </div>
+            {/* SettingsModal cần dùng position: fixed để không chiếm ô grid */}
+            {openSetting && (
+                <SettingsModal
+                    onClose={() => setOpenSetting(false)}
+                    onChange={setShortcut}
+                />
+            )}
+
+            {/* Footer */}
+            <div className="flex items-center justify-end gap-2 pr-4 text-[14px]">
+                <CircleExclamationPoint size={16} />
+                MiniTool V1.0.0
+            </div>
+        </div>
     )
 }
 

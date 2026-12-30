@@ -1,4 +1,4 @@
-import { Camera, Languages, Minus, Scan, Square, X } from "lucide-react";
+import { Camera, Languages, Minus, Scan, Settings, Square, X } from "lucide-react";
 
 export const TABS = [
   { id: "capture", label: "Chụp Màn Hình", icon: Camera },
@@ -21,10 +21,10 @@ type Props = {
 // Vùng drag để kéo cửa sổ Electron; nút bấm phải là no-drag
 const noDrag = "[-webkit-app-region:no-drag]";
 
-export default function Header({ activeId, onChange, onSettings, onMinimize, onMaximize, onClose }: Props) {
+export default function Header({ activeId, onChange, onSettings, onMinimize, onClose }: Props) {
   const controls = [
     { label: "Thu nhỏ", icon: Minus, onClick: onMinimize },
-    { label: "Phóng to", icon: Square, onClick: onMaximize },
+    // { label: "Phóng to", icon: Square, onClick: onMaximize },
     { label: "Đóng", icon: X, onClick: onClose },
   ];
 
@@ -75,9 +75,9 @@ export default function Header({ activeId, onChange, onSettings, onMinimize, onM
           ))}
         </div>
         <button type="button" aria-label="Cài đặt" onClick={onSettings} 
-          // className="rounded-lg border border-slate-200 bg-white p-1.5"
+          className="cursor-pointer rounded-lg border border-slate-200 bg-white p-1.5"
           >
-          {/* <Settings className="h-4 w-4" /> */}
+          <Settings className="h-4 w-4" />
         </button>
       </div>
     </header>

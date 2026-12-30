@@ -2,32 +2,34 @@ const { app, globalShortcut, ipcMain } = require('electron')
 const fs = require('fs')
 const path = require('path')
 
+const DEFAULT = 'Control+Alt+Z'
+
 function registerShortcuts(getMainWin) {
   const file = path.join(app.getPath('userData'), 'shortcut.json')
-  let current = 'Control+Alt+Z'
-  try { current = JSON.parse(fs.readFileSync(file, 'utf8')).shortcut || current } catch {}
 
-const register = key => {
-  try {
-    const ok = globalShortcut.register(key, () => {
-      // console.log('Đã nhấn', key)
-      getMainWin()?.webContents.send('shortcut:capture')
-    })
-    // console.log('Đăng ký', key, ok)
-    return ok
-  } catch (err) {
-    console.log(err.message)
-    return false
+  // đọc phím đã lưu, chưa có thì dùng mặc định
+  let current = DEFAULT
+  try { current = JSON.parse(fs.readFileSync(file, 'utf8')).shortcut || DEFAULT } catch {}
+
+  const register = key => {
+    try {
+      return globalShortcut.register(key, () => {
+        getMainWin()?.webContents.send('shortcut:capture')
+      })
+    } catch (err) {
+      console.log(err.message)
+      return false
+    }
   }
-}
 
   if (!register(current)) console.log('Không đăng ký được:', current)
 
   ipcMain.handle('shortcut:get', () => current)
+
   ipcMain.handle('shortcut:set', (_e, next) => {
     if (next === current && globalShortcut.isRegistered(next)) return true
     if (!register(next)) return false
-    globalShortcut.unregister(current)
+    if (next !== current) globalShortcut.unregister(current)
     current = next
     fs.writeFileSync(file, JSON.stringify({ shortcut: next }))
     return true

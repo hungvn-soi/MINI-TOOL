@@ -2,41 +2,47 @@ const { app, BrowserWindow, ipcMain, desktopCapturer, screen, Tray, Menu } = req
 const path = require('path')
 const { imageToText, getWorker } = require('./ocr.cjs')
 const { registerShortcuts } = require('./shortcuts.cjs')
-const appIcon = path.join(__dirname, app.isPackaged ? '../dist/icon.png' : '../public/icon.png')
 
-if (!app.requestSingleInstanceLock()) app.exit()
-  app.on('second-instance', () => {
-  if (mainWin) showMain()
-})
-
-
-let mainWin, overlayWin, display, shot, done
+let mainWin, overlayWin, tray, display, shot, done
 const preload = path.join(__dirname, 'preload.cjs')
+const asset = name => path.join(__dirname, app.isPackaged ? '../dist' : '../public', name)
 const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+// chỉ cho chạy 1 bản
+if (!app.requestSingleInstanceLock()) app.exit()
+app.on('second-instance', () => { if (mainWin) showMain() })
 
 function load(win, hash = '') {
   if (app.isPackaged) win.loadFile(path.join(__dirname, '../dist/index.html'), { hash })
   else win.loadURL(`http://localhost:2307/#${hash}`)
 }
 
-async function closeOverlay() {
-  overlayWin.webContents.send('shot', null) // xoá ảnh cũ
-  await sleep(50)
-  overlayWin.hide()
+function showMain() {
+  if (mainWin.isMinimized()) mainWin.restore()
   mainWin.show()
+  mainWin.focus()
+  setTimeout(() => mainWin.webContents.invalidate(), 50)
 }
 
-app.whenReady().then(() => {
+function createMain() {
   mainWin = new BrowserWindow({
-    icon: appIcon,
+    icon: asset('icon.png'),
     frame: false,
     width: 950, height: 620, useContentSize: true,
-    resizable: false, maximizable: false, fullscreenable: false,
-    autoHideMenuBar: true, webPreferences: { preload },
+    minWidth: 950, minHeight: 620,
+    fullscreenable: false, autoHideMenuBar: true,
+    webPreferences: { preload, backgroundThrottling: false },
   })
   mainWin.on('closed', () => app.quit())
+  mainWin.on('minimize', () => mainWin.hide())
+  mainWin.webContents.on('render-process-gone', (_e, details) => {
+    console.log('Renderer chết:', details.reason)
+    load(mainWin)
+  })
   load(mainWin)
+}
 
+function createOverlay() {
   overlayWin = new BrowserWindow({
     type: 'toolbar', transparent: true, frame: false, show: false,
     skipTaskbar: true, hasShadow: false,
@@ -44,24 +50,10 @@ app.whenReady().then(() => {
   })
   overlayWin.setAlwaysOnTop(true, 'screen-saver')
   load(overlayWin, 'overlay')
-  getWorker().catch(console.error)
-  registerShortcuts(() => mainWin)
-
-  createTray()
-  mainWin.on('minimize', () => mainWin.hide())
-})
-
-let tray // phải khai báo ngoài cùng, nếu không icon sẽ tự mất
-
-function showMain() {
-  if (mainWin.isMinimized()) mainWin.restore()
-  mainWin.show()
-  mainWin.focus()
 }
 
 function createTray() {
-  const icon = app.isPackaged ? '../dist/tray.png' : '../public/tray.png'
-  tray = new Tray(path.join(__dirname, icon))
+  tray = new Tray(asset('tray.png'))
   tray.setToolTip('Tool Mini')
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Chụp màn hình', click: () => mainWin.webContents.send('shortcut:capture') },
@@ -69,18 +61,35 @@ function createTray() {
     { type: 'separator' },
     { label: 'Thoát', click: () => app.quit() },
   ]))
-
   tray.on('click', showMain)
-  tray.on('double-click', showMain) // Windows, macOS
 }
+
+async function closeOverlay() {
+  overlayWin.webContents.send('shot', null)
+  await sleep(50)
+  overlayWin.hide()
+  showMain()
+}
+
+app.whenReady().then(() => {
+  createMain()
+  createOverlay()
+  createTray()
+  registerShortcuts(() => mainWin)
+  getWorker().catch(console.error)
+})
 
 ipcMain.handle('hide', () => mainWin.hide())
 ipcMain.handle('close', () => mainWin.close())
+ipcMain.handle('toggle-maximize', () => {
+  if (mainWin.isMaximized()) mainWin.unmaximize()
+  else mainWin.maximize()
+})
 
 ipcMain.handle('capture', async () => {
   done?.('')
   mainWin.hide()
-  await sleep(150)
+  await sleep(130)
 
   try {
     display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
@@ -93,11 +102,11 @@ ipcMain.handle('capture', async () => {
       },
     })
     const source = sources.find(s => s.display_id === String(display.id)) || sources[0]
-    shot = source.thumbnail // khung hình đóng băng
+    shot = source.thumbnail
 
     overlayWin.setBounds(workArea)
     overlayWin.webContents.send('shot', {
-      url: shot.toDataURL(),
+      url: `data:image/jpeg;base64,${shot.toJPEG(90).toString('base64')}`,
       left: bounds.x - workArea.x,
       top: bounds.y - workArea.y,
       width: bounds.width,
@@ -106,7 +115,7 @@ ipcMain.handle('capture', async () => {
     return new Promise(resolve => { done = resolve })
   } catch (err) {
     console.error(err)
-    mainWin.show()
+    showMain()
     return 'Lỗi: ' + err.message
   }
 })
