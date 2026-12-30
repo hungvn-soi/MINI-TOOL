@@ -6,6 +6,7 @@ import SettingsModal from './component/SettingsModal'
 import Capture from './page/capture/Capture'
 import EncodingDetector from './page/encodingDetector/EncodingDetector'
 import { useAutoHide } from './utils/useAutoHide'
+import CompareFile from './page/ compareFiles/ comparefiles'
 
 function App() {
     // Cửa sổ overlay không chạy logic của cửa sổ chính
@@ -23,7 +24,7 @@ function MainWindow() {
         window.capture.getShortcut().then(setShortcut) // lấy phím đã lưu
     }, [])
 
-    useAutoHide()
+    // useAutoHide()
 
     return (
         <div className="w-full h-screen overflow-hidden bg-[#F3F6FF] grid grid-rows-[65px_minmax(0,1fr)_28px]">
@@ -42,8 +43,13 @@ function MainWindow() {
             <div className={tab === 'capture' ? 'grid min-h-0' : 'hidden'}>
                 <Capture />
             </div>
-            <div className={tab === 'EncodingText' ? 'grid min-h-0' : 'hidden'}>
+            <div className={tab === 'encodingText' ? 'grid min-h-0' : 'hidden'}>
                 <EncodingDetector />
+            </div>
+            <div className={tab === 'compareFile' ? 'grid min-h-0' : 'hidden'}>
+                <CompareFile 
+                    // onSubmit={() => {}}
+                />
             </div>
 
             {/* SettingsModal cần dùng position: fixed để không chiếm ô grid */}

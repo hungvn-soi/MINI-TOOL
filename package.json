@@ -3,7 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "description": "Tool Mini - chụp màn hình và đọc ngày tháng",
-  "author": { "name": "toolMini", "email": "toolMini@gmail.com" },
+  "author": {
+    "name": "toolMini",
+    "email": "toolMini@gmail.com"
+  },
   "homepage": "",
   "type": "module",
   "main": "electron/main.cjs",
@@ -21,19 +24,27 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "build": {
     "appId": "toolmini",
     "productName": "Tool Mini",
     "asar": false,
-    "files": ["dist/**", "electron/**"],
-    "directories": { "output": "release" },
+    "files": [
+      "dist/**",
+      "electron/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
     "linux": {
       "target": "deb",
       "icon": "public/icon.png",
       "category": "Utility",
-      "executableArgs": ["--ozone-platform=x11"]
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ]
     }
   },
   "devDependencies": {

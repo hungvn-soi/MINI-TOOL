@@ -1,9 +1,9 @@
-import { Camera, Languages, Minus, Scan, Settings, Square, X } from "lucide-react";
+import { Camera, FileChartColumnIncreasing, Languages, Minus, Scan, Settings, X } from "lucide-react";
 
 export const TABS = [
-  { id: "capture", label: "Chụp Màn Hình", icon: Camera },
-  { id: "EncodingText", label: "EncodingDetector", icon: Languages},
-  // { id: "abc", label: "Decode Text", icon: LayoutGrid },
+  { id: "capture", label: "Screenshot", icon: Camera },
+  { id: "encodingText", label: "EncodingDetector", icon: Languages},
+  { id: "compareFile", label: "Compare File", icon: FileChartColumnIncreasing },
   // { id: "def", label: "Chức Năng DEF", icon: Layers },
 ] as const;
 
