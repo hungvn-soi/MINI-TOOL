@@ -5,7 +5,6 @@ import Overlay from './component/Overlay'
 import SettingsModal from './component/SettingsModal'
 import Capture from './page/capture/Capture'
 import EncodingDetector from './page/encodingDetector/EncodingDetector'
-import { useAutoHide } from './utils/useAutoHide'
 import CompareFile from './page/ compareFiles/ comparefiles'
 
 function App() {

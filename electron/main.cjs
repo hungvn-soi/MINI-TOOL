@@ -25,14 +25,16 @@ function showMain() {
 }
 
 function createMain() {
-  mainWin = new BrowserWindow({
-    icon: asset('icon.png'),
-    frame: false,
-    width: 950, height: 620, useContentSize: true,
-    minWidth: 950, minHeight: 620,
-    fullscreenable: false, autoHideMenuBar: true,
-    webPreferences: { preload, backgroundThrottling: false },
-  })
+mainWin = new BrowserWindow({
+  icon: asset('icon.png'),
+  frame: false,
+  width: 950, height: 620, useContentSize: true,
+  minWidth: 950, minHeight: 620,
+  resizable: false,     // thêm: không kéo mép để đổi kích thước
+  maximizable: false,   // thêm: không phóng to
+  fullscreenable: false, autoHideMenuBar: true,
+  webPreferences: { preload, backgroundThrottling: false },
+})
   mainWin.on('closed', () => app.quit())
   mainWin.on('minimize', () => mainWin.hide())
   mainWin.webContents.on('render-process-gone', (_e, details) => {

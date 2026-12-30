@@ -29,7 +29,7 @@ export default function Header({ activeId, onChange, onSettings, onMinimize, onC
   ];
 
   return (
-    <header className={`flex h-full shrink-0 select-none items-stretch gap-4 border-b border-slate-200 text-[#0F172A]`}>
+    <header className="[-webkit-app-region:drag] flex h-full shrink-0 select-none items-stretch gap-4 border-b border-slate-200 text-[#0F172A]">
       <div className="flex shrink-0 items-center gap-2">
         <div className="grid h-9 w-9 place-items-center rounded-lg bg-[#1677FF] text-white">
           <Scan className="h-5 w-5" />

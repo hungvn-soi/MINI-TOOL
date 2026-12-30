@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { cleanDung } from "../../utils/cleanDung";
 import { vlookup } from "../../utils/vlookup";
 import { pivot } from "../../utils/pivot";
 import { docCongTiemChung } from "../../utils/congtc";
-import * as XLSX from 'xlsx';
+// import * as XLSX from 'xlsx';
 
 const FIELDS = [
   { key: "xuatVacxin", label: "1. Nhập file báo cáo xuất vacxin", border: "border-black" },
@@ -15,11 +15,11 @@ const CompareFile = () => {
 
     const [pDataVacxinTiepNhan, setPDataVacxinTiepNhan] = useState<any[]>([]);
     const [pDataCongTC, setPDataCongTC] = useState<any[]>([]);
-    const [combinedData, setCombinedData] = useState<any[]>([]);
+    // const [combinedData, setCombinedData] = useState<any[]>([]);
     const [diffData, setDiffData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const [searchTerm, setSearchTerm] = useState('');
+    // const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' | null }>({
         key: 'Chênh lệch',
         direction: 'desc',
@@ -87,42 +87,42 @@ const CompareFile = () => {
       };
     });
 
-    setCombinedData(combined);
+    // setCombinedData(combined);
     setDiffData(combined.filter(row => row["Chênh lệch"] !== 0));
-    setSortConfig({ key: 'Chênh lệch', direction: 'desc' });
-    setSearchTerm('');
+    // setSortConfig({ key: 'Chênh lệch', direction: 'desc' });
   };
 
 
 
-    const filteredAndSortedData = useMemo(() => {
-    let data = [...combinedData];
-    if (searchTerm) {
-      data = data.filter(item =>
-        String(item["Mã đối tượng"]).toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-    if (sortConfig.key && sortConfig.direction) {
-      data.sort((a, b) => {
-        if (sortConfig.key === "Chênh lệch") {
-          const aDiff = Number(a["Chênh lệch"] ?? 0);
-          const bDiff = Number(b["Chênh lệch"] ?? 0);
-          const aIsZero = aDiff === 0;
-          const bIsZero = bDiff === 0;
+    // const filteredAndSortedData = useMemo(() => {
+    // let data = [...combinedData];
+    // if (searchTerm) {
+    //   data = data.filter(item =>
+    //     String(item["Mã đối tượng"]).toLowerCase().includes(searchTerm.toLowerCase())
+    //   );
+    // }
 
-          // Ưu tiên mọi dòng lệch (+/-) lên trước, dòng = 0 xuống cuối.
-          if (aIsZero !== bIsZero) return aIsZero ? 1 : -1;
-        }
+//     if (sortConfig.key && sortConfig.direction) {
+//       data.sort((a, b) => {
+//         if (sortConfig.key === "Chênh lệch") {
+//           const aDiff = Number(a["Chênh lệch"] ?? 0);
+//           const bDiff = Number(b["Chênh lệch"] ?? 0);
+//           const aIsZero = aDiff === 0;
+//           const bIsZero = bDiff === 0;
 
-        const aVal = a[sortConfig.key as keyof typeof a];
-        const bVal = b[sortConfig.key as keyof typeof b];
-        if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
-        if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
-        return 0;
-      });
-    }
-    return data;
-  }, [combinedData, searchTerm, sortConfig]);
+//           // Ưu tiên mọi dòng lệch (+/-) lên trước, dòng = 0 xuống cuối.
+//           if (aIsZero !== bIsZero) return aIsZero ? 1 : -1;
+//         }
+
+//         const aVal = a[sortConfig.key as keyof typeof a];
+//         const bVal = b[sortConfig.key as keyof typeof b];
+//         if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+//         if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+//         return 0;
+//       });
+//     }
+//     return data;
+//   }, [combinedData, searchTerm, sortConfig]);
 
   const requestSort = (key: string) => {
     let direction: 'asc' | 'desc' = 'asc';
@@ -135,12 +135,12 @@ const CompareFile = () => {
     return sortConfig.direction === 'asc' ? " 🔼" : " 🔽";
   };
 
-  const exportExcel = (data: any[], name: string) => {
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Doi_Soat");
-    XLSX.writeFile(wb, `${name}.xlsx`);
-  };
+//   const exportExcel = (data: any[], name: string) => {
+//     const ws = XLSX.utils.json_to_sheet(data);
+//     const wb = XLSX.utils.book_new();
+//     XLSX.utils.book_append_sheet(wb, ws, "Doi_Soat");
+//     XLSX.writeFile(wb, `${name}.xlsx`);
+//   };
 
 
 
